@@ -4,6 +4,14 @@
 
 在 Windows 上查看 AstroDX 成绩，按定数筛选谱面，导出五列 PNG 成绩图。下载 EXE 即可运行，或解压 ZIP 后运行同一个程序。程序使用 Microsoft Edge WebView2 运行时。
 
+## 源码与版本历史
+
+原创代码以 [MIT 许可证](LICENSE) 开源，允许修改、商用和再发布，请保留版权和许可声明。第三方素材、字体、依赖及曲库数据分别遵循原有许可和权利声明，详见[资源说明](BUILD.md#授权和资源)。
+
+[下载源码 ZIP](https://github.com/Crops29/AstroDX-B50/archive/refs/heads/main.zip) · [构建与测试](BUILD.md) · [完整更新记录](CHANGELOG.md) · [v1.0 原始发布说明和下载](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.0)
+
+源码从 `main` 分支获取。历史标签保留各版本发布时的仓库内容。首次编译需要从原始 v1.1 EXE 提取图片、字体和 WebView2 组件，可使用已下载的文件离线构建。
+
 ## v1.1 更新
 
 - **新增水鱼成绩导入。** 水鱼端只读。程序仅读取账号的完整成绩，合并、另存和写回都在电脑上完成。本地高分不会传回水鱼。

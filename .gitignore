@@ -1,0 +1,15 @@
+/.resources/
+/out/
+__pycache__/
+*.pyc
+*.exe
+*.zip
+*.dll
+*.pdb
+*.user
+*.log
+.env*
+cache
+cache-*
+ScoreBackups/
+.vs/

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6daf9">
+
+
+<meta name="referrer" content="no-referrer">
+<title>AstroDX 1.1 · B50 / 定数范围 查分器</title>
+<link rel="icon" href="{{asset:theme/orbit.svg}}">
+<style>{{style.css}}</style>
+<script>{{bundled-images}}</script></head>
+<body data-mode="b50">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 17.5V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 18l2.7-6A1.7 1.7 0 0 1 7.3 11H21a1.2 1.2 0 0 1 1.1 1.7l-2.6 6a2 2 0 0 1-1.9 1.3H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" rx="3" width="18" height="18"/><circle cx="9" cy="9" r="1.65"/><path d="m4 18 4-4 3 3 5-6 5 6"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.65 2.65 0 1 1 4.7 1.7c-.9 1-2.1.9-2.1 2.7m0 3h.01"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="m3 21 1-5L16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L8 20ZM14 6l4 4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 6q-5 1-6 6m6 6q5-1 6-6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="range" viewBox="0 0 24 24"><path d="M3 7h9m4 0h5M3 17h5m4 0h9"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4ZM12 9v5m0 3h.01"/></symbol>
+  <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 2q1 7 8 10-7 3-8 10-1-7-8-10 7-3 8-10Z"/></symbol>
+</svg>
+<header><div class="wrap head">
+  <nav>
+    <button id="openHelp" class="plain" type="button" aria-label="使用帮助"><svg><use href="#help"/></svg><span>使用帮助</span></button>
+    <button id="export" class="btn" type="button" hidden disabled><svg><use href="#photo"/></svg><span>保存图片</span></button>
+    <button id="choose" class="btn primary" type="button" hidden><svg><use href="#folder"/></svg><span>导入成绩</span></button>
+  </nav>
+  <input type="file" id="file" hidden>
+</div></header>
+<main class="wrap">
+  <section id="welcome" aria-labelledby="welcomeTitle">
+    <div class="fileIcon" aria-hidden="true">
+      <span class="fileSheet"></span>
+      <span class="fileFront"><img src="{{asset:theme/orbit.svg}}" alt=""></span>
+      <svg><use href="#sparkle"/></svg>
+    </div>
+    <h1 id="welcomeTitle">查看我的 <em>B50</em></h1>
+    <p>选择 AstroDX 的 cache 文件或成绩 JSON</p>
+    <button id="importFile" class="btn primary" type="button"><svg><use href="#folder"/></svg>导入成绩</button>
+    <button id="sampleButton" type="button">查看示例</button>
+  </section>
+  <div id="results" hidden>
+  <div class="modebar">
+    <div class="tabs" role="tablist" aria-label="查看模式">
+      <button id="modeB50" class="tab active" type="button" role="tab" aria-selected="true" data-mode="b50">B50</button>
+      <button id="modeAP50" class="tab" type="button" role="tab" aria-selected="false" data-mode="ap50">AP50</button>
+      <button id="modeFC50" class="tab" type="button" role="tab" aria-selected="false" data-mode="fc50">FC50</button>
+      <button id="modeFCP50" class="tab" type="button" role="tab" aria-selected="false" data-mode="fcp50">FC+50</button>
+      <button id="modeRange" class="tab" type="button" role="tab" aria-selected="false" data-mode="range"><svg><use href="#range"/></svg><span>定数范围</span></button>
+    </div>
+    <p class="modeHint" id="modeHint">所有版本混排 · 按单曲 Rating 排名</p>
+  </div>
+
+  <section class="hero" id="hero" data-mode="b50" aria-label="玩家名片与成绩概览">
+    <div class="heroContent">
+      <div class="playerFrame" id="playerFrame" data-frame="rainbow">
+        <div class="playerCard" id="playerCard" data-plate="jiang">
+          <button id="profile" class="playerInfo" type="button" aria-label="编辑名片">
+            <img id="avatar" src="{{asset:theme/default-avatar.webp}}" alt="玩家头像" onerror="this.onerror=null;this.src='{{asset:theme/orbit.svg}}'">
+            <span class="playerText">
+              <span class="playerTop"><span id="player">PLAYER</span><span id="sampleTag" hidden>示例成绩</span><svg aria-hidden="true"><use href="#pencil"/></svg></span>
+              <span class="playerMeta">
+                <span class="dxRating" id="ratingPill" role="img" aria-label="DX RATING"><span class="dxDigits" id="dxDigits" aria-hidden="true"></span><b id="total" class="srOnly">0</b></span>
+                <span id="frameLabel" class="frameTag">虹框</span>
+              </span>
+              <span class="oldLatest" id="oldLatest" hidden>
+                <small>Old:</small> <b id="oldRating">0</b> <span class="oldSep">/</span> <small>Latest:</small> <b id="latestRating">0</b>
+              </span>
+            </span>
+          </button>
+          <div class="plateLogo" id="plateLogo" role="img" aria-label="姓名框：桃将">
+            <span class="plateFallback" id="plateFallback">桃将</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="heroSide">
+        <div class="b50Summary" id="b50Summary">
+          <div class="stats">
+            <div class="stat"><small>计入谱面</small><b><span id="b50Count">0</span><em> / 50</em></b></div>
+            <div class="stat"><small>平均达成率</small><b id="b50Average">0%</b></div>
+            <div class="stat"><small>SSS+ 谱面</small><b id="b50Sss">0</b></div>
+          </div>
+          <p class="summaryFoot" id="b50Foot"></p>
+        </div>
+        <div class="rangeSummary" id="rangeSummary" hidden>
+          <div class="rangeTitleWrap">
+            <span class="rangeKicker">定数范围</span>
+            <h2 class="rangeTitle" id="rangeTitle">Lv14 分数列表</h2>
+            <span class="rangeSub" id="rangeSub">定数 14.0 – 14.5</span>
+          </div>
+          <div class="rangeStatsBox" id="rangeStats">
+            <div class="rangeStatsHead"><b id="rangeStatsTitle">Lv14 达成情况</b><span id="rangeDenom">已游玩 0 / 可用谱面 0</span></div>
+            <div class="gradeGrid" id="rangeGrades"></div>
+            <p class="statsNote">分母为区间内可用谱面数；CLEAR! 为达成率 ≥80% 的已游玩谱面；缓存未提供的 FC/AP 等联机标记不展示。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="notice" hidden></div>
+
+  <section class="rangePanel" id="rangePanel" hidden aria-label="定数范围查询">
+    <div class="rangePresets" id="rangePresets" role="group" aria-label="等级快捷选择"></div>
+    <form class="rangeForm" id="rangeForm" novalidate>
+      <label class="rangeField" for="rangeMin"><span>最小定数</span><input id="rangeMin" type="number" inputmode="decimal" step="0.1" min="0" max="15" value="14.0" autocomplete="off"></label>
+      <span class="rangeDash">至</span>
+      <label class="rangeField" for="rangeMax"><span>最大定数</span><input id="rangeMax" type="number" inputmode="decimal" step="0.1" min="0" max="15" value="14.5" autocomplete="off"></label>
+      <button type="submit" class="btn primary" id="rangeQuery"><svg><use href="#search"/></svg><span>查询</span></button>
+      <span id="rangeError" class="rangeError" role="alert"></span>
+    </form>
+    <p class="rangeHint">精确到 0.1，包含两端；可查询同一定数（如 14.0 至 14.0）。快捷选择：Lv14 = 14.0–14.5；Lv14+ = 14.6–14.9。</p>
+  </section>
+
+  <section class="listSection" aria-label="成绩列表">
+    <div id="rangeNotice" class="rangeNotice" role="status" aria-live="polite" hidden></div>
+    <div class="listbar">
+      <div class="listHead">
+        <h2 class="listTitle" id="listHeading" hidden><svg><use href="#range"/></svg><span>定数范围</span></h2>
+        <span class="countPill" id="listCount">0</span>
+        <span class="listHint" id="listHint"></span>
+      </div>
+      <div class="tools">
+        <button id="artControl" class="btn" type="button"><svg><use href="#disc"/></svg><span>曲绘 0/0</span></button>
+        <label class="field keyword"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="搜索曲名或编号" aria-label="搜索曲名或编号" autocapitalize="off"></label>
+        <label class="field"><select id="difficulty" aria-label="筛选难度"><option value="">全部难度</option><option value="remaster">Re:MASTER</option><option value="master">MASTER</option><option value="expert">EXPERT</option><option value="advanced">ADVANCED</option><option value="basic">BASIC</option></select><svg class="chevron"><use href="#down"/></svg></label>
+        <label class="field sortField" id="sortField"><svg><use href="#sort"/></svg><select id="sortby" aria-label="排列顺序"><option value="rating">按 Rating</option><option value="achievement">按达成率</option><option value="constant">按定数</option><option value="dx_score">按 DX 分</option></select><svg class="chevron"><use href="#down"/></svg></label>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <svg><use href="#search"/></svg>
+      <p id="emptyText">没有符合条件的曲目</p>
+      <button id="emptyBtn" class="btn" type="button">重置筛选</button>
+    </div>
+  </section>
+
+  </div>
+  <footer>
+    <button id="aboutArt" class="plain" type="button">素材与来源</button>
+    <button id="clear" class="plain" type="button" hidden>清除本次成绩</button>
+  </footer>
+  <input type="file" id="localArt" multiple accept=".png,.webp,.jpg,.jpeg,image/png,image/webp,image/jpeg" hidden>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="modalhead"><h2 id="dialogTitle"></h2><button aria-label="关闭" id="closeDialog" type="button"><svg><use href="#close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="loading" class="loadingOverlay" hidden>
+  <div class="loadingCard" id="loadingCard" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
+    <div id="loadingSpinner" class="loadStage" aria-hidden="true">
+      <span class="mascot"><img id="loadMascot" src="{{asset:theme/loading.gif}}" width="112" height="112" alt=""><canvas width="112" height="112"></canvas></span>
+      <svg class="pixelNote" viewBox="0 0 10 12" shape-rendering="crispEdges"><path d="M4 0h2v1h2v1h2v4H8V4H6v6H5v1H4v1H1v-1H0V9h1V8h3z"/></svg>
+      <svg class="pixelNote right" viewBox="0 0 10 12" shape-rendering="crispEdges"><path d="M2 2h3V1h3V0h2v9H9v1H6V8h1V7h1V3H6v1H4v7H3v1H0V9h2z"/></svg>
+    </div>
+    <div class="loadHeading"><h2 id="loadingTitle">正在加载成绩与曲绘</h2><b id="loadPct" aria-hidden="true"></b></div>
+    <p id="loadingText" class="loadingText"></p>
+    <progress id="loadingBar" aria-label="加载进度" class="progress" max="1" value="0"></progress>
+    <p id="coverFailures" class="loadingFail" hidden></p>
+    <div class="actions" id="loadingActions"></div>
+  </div>
+</div>
+<script>{{script:assets/fflate.js}}</script>
+<script>{{script:scores.js}}</script>
+<script>{{script:profile.js}}</script>
+<script>{{script:catalog.js}}</script>
+<script>{{script:jackets.js}}</script>
+<script>{{script:poster.js}}</script>
+<script>{{script:app.js}}</script>
+<div id="licenses" hidden>{{notices}}</div><style>{{WindowsUI.css}}</style><script>{{merge-ui}}</script></body>
+</html>

@@ -1,0 +1,44 @@
+#fishStart{display:flex;align-items:center;justify-content:center;gap:18px}
+#fishOpen{min-height:56px;min-width:212px;font-size:1.07rem;gap:10px;color:var(--plum);background:#fffafd;border:2px solid var(--plum);border-radius:9px;box-shadow:0 4px 0 var(--plum);font-weight:800}
+#fishOpen:hover{background:#f7ebff}#fishOpen:active{transform:translateY(3px);box-shadow:0 1px var(--plum)}
+body:has(#welcome:not([hidden])) #fishTop{display:none}
+#fishTop{color:var(--plum);background:#f7f1ff;border-color:#dfcff7}
+#fishDialog{width:min(900px,94vw);max-height:92vh;padding:24px 28px;color:#392c54;border-radius:20px}
+#fishDialog .modalhead{justify-content:space-between;gap:16px}
+#fishTitle{font-weight:900;margin:0;letter-spacing:.02em;font-size:1.42rem}
+#fishReadOnly{margin-right:auto;display:inline-flex;align-items:center;gap:5px;background:#e3f5f0;color:#237460;border-radius:16px;font-size:13px;font-weight:700;padding:5px 10px}
+#fishReadOnly svg{height:16px;width:16px}
+#fishClose{min-height:34px;border-radius:50%;background:#f5f2fa}
+#fishDialog p{color:#685e7f;font-size:14px;line-height:1.6;margin:7px 0 18px;overflow-wrap:anywhere}
+.fishChoices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fishChoices section{border:1px solid #dfd5f4;border-radius:15px;padding:16px 20px;background:#faf8ff;min-width:0}
+.fishChoices h3,.fishChoices section>div{display:flex;align-items:center;gap:10px;margin:0;font-size:17px}
+.fishChoices h3 svg{color:#8855c9}.fishChoices section:nth-child(2){background:#f6faff;border-color:#d2e7f9}
+.fishChoices section:nth-child(2) svg{color:#497cbd}
+#fishDialog .fishChoices p{margin:7px 0 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fishDialog .btn{min-height:40px;border-radius:10px}
+#fishDialog .plain{font-size:14px;min-height:38px;color:#715099}
+#fishDialog .btn.primary{background:#7741c3;color:white}
+#fishDialog .btn.primary:hover{background:#6835b4}
+#fishDialog #fishInfo{margin:15px 0 0;font-weight:650;color:#6944a5}
+#fishDialog #fishInfo.bad{color:#af2947}
+#fishBound{font-size:12px;margin-left:auto;font-weight:650;padding:3px 9px;border-radius:12px;background:#e3ecff;color:#3e639f}
+#fishStatus,#fishAccount{display:flex;align-items:baseline;gap:6px}
+#fishStatus{justify-content:space-between}
+#fishAccount{flex-shrink:0}
+#fishDialog #fishAccount button{font-size:13px;min-height:28px;padding:2px 6px}
+#fishDialog #fishUnbind{color:#92506a}
+#fishDialog #fishName{white-space:normal;line-height:1.6}
+#fishCounts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:15px 0 10px;font-size:14px;color:#68597a}
+#fishCounts b{font-size:19px;margin-left:6px;color:#673ba0}
+#fishTable{overflow:auto;max-height:clamp(150px,31vh,380px);border:1px solid #ede8f5;border-radius:10px}
+#fishTable table{border-collapse:collapse;width:100%;font-size:14px}
+#fishTable td,#fishTable th{text-align:left;border-bottom:1px solid #f0edf6;padding:10px 12px;overflow-wrap:anywhere}
+#fishTable th{position:sticky;top:0;background:#f6f3fa;color:#615770}
+#fishTable td:first-child{width:26%}#fishTable td:nth-child(2){width:150px;overflow-wrap:normal}
+#fishTable .changed td:last-child{color:#186d5a}#fishTable .skip td:last-child{color:#965215}
+#fishDialog .fishNote{font-size:13px;margin:10px 0 13px}
+.fishActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#fishView{margin-right:auto;padding:0 3px}
+#fishMore{margin:5px auto}
+@media(max-height:700px){#fishDialog{padding:14px 22px}.fishChoices section{padding:12px 16px}#fishDialog .fishIntro{margin:4px 0 9px}#fishDialog #fishInfo{margin-top:9px}#fishCounts{margin-top:6px}}
