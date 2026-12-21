@@ -12,7 +12,7 @@ python build.py
 
 首次构建会从本项目的 [v1.1 Release](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.1) 下载原始 EXE，验证固定的 SHA-256，然后通过 .NET 仅反射加载读取资源，不启动该程序。构建工具只复用图片、字体和 Microsoft WebView2 组件。所有应用逻辑、界面模板和样式均从当前源码构建。资源逐一核对 `data/resources.json`，缓存在 `.resources/`。
 
-若已有原始 v1.1 EXE，可以离线构建。
+下载中断后可再次执行构建命令。构建脚本会尝试从上次的位置继续下载，若服务器不支持分段请求则重新下载。若已有原始 v1.1 EXE，可以离线构建。
 
 ```powershell
 python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
@@ -34,6 +34,8 @@ python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
 | `test/` | 合成数据测试，不需要真实成绩或令牌 |
 
 ## 测试
+
+执行 `python test/test_build.py` 可离线测试下载中断、服务器不支持断点续传和校验失败的处理。
 
 Node.js 22 及以上版本可运行以下测试，无需安装 npm 依赖。
 

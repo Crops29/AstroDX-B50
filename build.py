@@ -4,12 +4,14 @@ import base64
 import gzip
 import hashlib
 import html
+import http.client
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 import urllib.request
 import zipfile
 
@@ -18,6 +20,7 @@ OUT = ROOT / 'out'
 ASSETS = ROOT / '.resources'
 RELEASE = 'https://github.com/Crops29/AstroDX-B50/releases/download/v1.1/AstroDX-B50-1.1.exe'
 EXPECTED = '8fd1e612b603fa5b36e76fb9eac387defeba9cf4152019efe7c3b1578685c8af'
+SIZE = 15513088
 MANIFEST = json.loads((ROOT / 'data/resources.json').read_text('utf8'))
 MIME = {'.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg',
         '.woff2':'font/woff2', '.svg':'image/svg+xml', '.gif':'image/gif'}
@@ -31,6 +34,46 @@ def read(name):
     return (ROOT / name).read_text(encoding='utf-8-sig')
 
 
+def download():
+    """Resume interrupted transfers. Only consume a fully verified file."""
+    OUT.mkdir(exist_ok=True)
+    partial = OUT / 'v1.1-download.part'
+    for attempt in range(4):
+        offset = partial.stat().st_size if partial.exists() else 0
+        if offset >= SIZE:
+            if offset == SIZE and digest(partial.read_bytes()) == EXPECTED:
+                break
+            offset = 0
+        request = urllib.request.Request(RELEASE, headers={'User-Agent':'AstroDX-B50-build'})
+        if offset:
+            request.add_header('Range', 'bytes=%d-' % offset)
+        try:
+            print('Downloading resources, attempt %d, starting at %d bytes' % (attempt+1, offset), flush=True)
+            with urllib.request.urlopen(request, timeout=25) as response:
+                if response.status == 200:
+                    offset = 0
+                elif response.status != 206 or not response.headers.get('Content-Range','').startswith('bytes %d-' % offset):
+                    raise OSError('Unexpected byte range')
+                with partial.open('ab' if offset else 'wb') as stream:
+                    while offset < SIZE:
+                        block = response.read1(min(SIZE-offset, 256*1024))
+                        if not block:
+                            raise OSError('Incomplete download')
+                        stream.write(block)
+                        offset += len(block)
+            if offset == SIZE and digest(partial.read_bytes()) == EXPECTED:
+                break
+        except (OSError, http.client.HTTPException) as exc:
+            print('Download interrupted:', type(exc).__name__, flush=True)
+        time.sleep(attempt+1)
+    else:
+        raise SystemExit('Download failed. Download the original EXE from ' + RELEASE +
+                         ' and use python build.py --resources-from PATH_TO_EXE')
+    data = partial.read_bytes()
+    partial.unlink()
+    return data
+
+
 def restore(exe):
     """Recover only artwork, fonts and WebView2 redistributables from v1.1."""
     if all((ASSETS / key).is_file() and digest((ASSETS / key).read_bytes()) == sha
@@ -38,12 +81,7 @@ def restore(exe):
         return
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        if exe:
-            data = exe.read_bytes()
-        else:
-            print('Downloading public v1.1 resource donor from GitHub...')
-            with urllib.request.urlopen(RELEASE, timeout=90) as response:
-                data = response.read(32 * 1024 * 1024)
+        data = exe.read_bytes() if exe else download()
         if digest(data) != EXPECTED:
             raise ValueError('Expected the original Windows v1.1 release. Check its SHA-256.')
         (work/'release.exe').write_bytes(data)
