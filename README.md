@@ -1,6 +1,6 @@
 # AstroDX B50 查分器
 
-[下载 Windows x64 程序](https://github.com/Crops29/AstroDX-B50/releases/download/v1.1/AstroDX-B50-1.1.exe) · [下载 ZIP 和使用说明](https://github.com/Crops29/AstroDX-B50/releases/download/v1.1/AstroDX-B50-1.1-Windows-x64.zip) · [v1.1 更新说明](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.1) · [SHA-256 校验值](https://github.com/Crops29/AstroDX-B50/releases/download/v1.1/SHA256SUMS-1.1.txt)
+[下载 Windows x64 程序](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/AstroDX-B50-1.2.exe) · [下载 ZIP 和使用说明](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/AstroDX-B50-1.2-Windows-x64.zip) · [v1.2 更新说明](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.2) · [SHA-256 校验值](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/SHA256SUMS-1.2.txt)
 
 在 Windows 上查看 AstroDX 成绩，按定数筛选谱面，导出五列 PNG 成绩图。下载 EXE 即可运行，或解压 ZIP 后运行同一个程序。程序使用 Microsoft Edge WebView2 运行时。
 
@@ -11,6 +11,17 @@
 [下载源码 ZIP](https://github.com/Crops29/AstroDX-B50/archive/refs/heads/main.zip) · [构建与测试](BUILD.md) · [完整更新记录](CHANGELOG.md) · [v1.0 原始发布说明和下载](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.0)
 
 源码从 `main` 分支获取。历史标签保留各版本发布时的仓库内容。首次编译需要从原始 v1.1 EXE 提取图片、字体和 WebView2 组件，可使用已下载的文件离线构建。
+
+## v1.2 单曲和批量编辑
+
+1. 完全退出游戏，备份最新的 `cache`，把副本复制到电脑。点「编辑成绩」打开它。
+2. 按曲名或编号搜索，勾选一张或多张谱面。可按难度、定数区间和有无成绩筛选。「全选筛选结果」包含所有页，更改筛选后需重新勾选。
+3. 填写达成率、DX 分或最低通关状态。留空的数值保持原值。批量填 DX 时可选「满分比例 %」，按各谱面的上限向下取整。例如只改已游玩的 MASTER 14.0–14.5 谱面，可设置对应筛选后全选，DX 比例填 95。
+4. 点「预览修改」核对变化与跳过原因，再点「确认修改」。可继续编辑并撤销。最后点「另存新 cache」保存到空文件夹。手动编辑只生成本地副本，不连接水鱼。
+
+### 旧版导入后显示 0 或 F
+
+选择「合并水鱼成绩」→「选择 cache」→「修复旧合并档」。本地修复会补齐缺失状态，纠正旧版导入后没有游玩记录的错误 F。核对后另存副本，不改变分数或游玩次数。已没有分数的存档需要另找备份。
 
 ## v1.1 更新
 
@@ -32,13 +43,13 @@
 
 | 本地与水鱼的达成率 | 合并结果 |
 | --- | --- |
-| 本地更高 | 整条保留本地记录 |
+| 本地更高 | 保留本地达成率和 DX 分，仍可升级通关状态 |
 | 水鱼更高 | 提高达成率，保留已有的更高 DX 分数和连击标记 |
-| 两边相同 | 只补充更好的 DX 分数和连击标记 |
-| 本地有谱面但没打过 | 补入水鱼成绩 |
+| 两边相同 | 保留较好的 DX 分数和通关状态 |
+| 本地有谱面但没打过 | 补入水鱼成绩，达成率满 80% 为通关，低于 80% 为未通关 |
 | 没有对应谱面、匹配冲突或物量不符 | 跳过并显示原因 |
 
-当前合并功能支持 AstroDX v4 结构的存档，按曲名、SD 或 DX、难度及可用的歌曲编号匹配。不推算判定明细、联机状态或游玩次数。游戏版本和曲包可能影响游戏内显示，首次使用请以副本验证。
+达成率和通关状态分别取最高。水鱼没有提供 FC、FC+、AP 或 AP+ 时不会猜测这些标记。当前合并功能支持 AstroDX v4 结构的存档，按曲名、SD 或 DX、难度及可用的歌曲编号匹配。不推算判定明细、联机状态或游玩次数。游戏版本和曲包可能影响游戏内显示，首次使用请以副本验证。
 
 ## 查分与曲绘
 

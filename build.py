@@ -125,7 +125,8 @@ def render():
         'WindowsUI.css':read('ui/WindowsUI.css'),
         'notices':html.escape(read('LICENSE') + '\n' + read('THIRD_PARTY.txt')),
         'merge-ui':read('ui/merge.js') + '\n{\nconst songLibrary=' + read('data/catalog.json') +
-                   ';\n' + read('ui/WindowsUI.js') + '\n}'
+                   ';\nconst editorLibrary={...' + read('data/editor-notes.json') + ',...songLibrary};\n' +
+                   read('ui/Editor.js') + '\n' + read('ui/WindowsUI.js') + '\n}'
     }
 
     def expand(match):
@@ -143,7 +144,8 @@ def render():
 def compile_app():
     OUT.mkdir(exist_ok=True)
     compiler = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-    name = 'AstroDX-B50-1.1.exe'
+    version = '1.2'
+    name = f'AstroDX-B50-{version}.exe'
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         page = Path(tmp)/'desktop.gz'
         page.write_bytes(gzip.compress(render(), compresslevel=6, mtime=0))
@@ -157,14 +159,14 @@ def compile_app():
             *['/resource:.resources/sdk/'+key+','+key for key in ('core.dll','forms.dll','loader.dll')],
             *[str(f) for f in sorted((ROOT/'desktop').glob('*.cs'))]], check=True, cwd=ROOT)
         exe.replace(OUT/name)
-    package = OUT/'AstroDX-B50-1.1-Windows-x64.zip'
+    package = OUT/f'AstroDX-B50-{version}-Windows-x64.zip'
     with zipfile.ZipFile(package,'w',zipfile.ZIP_DEFLATED) as archive:
         archive.write(OUT/name,name)
         archive.writestr('使用说明.txt',read('desktop/使用说明.txt').encode('utf-8-sig'))
         archive.write(ROOT/'LICENSE','LICENSE')
         archive.write(ROOT/'THIRD_PARTY.txt','THIRD_PARTY.txt')
     sums = ''.join(digest(f.read_bytes())+'  '+f.name+'\n' for f in (OUT/name,package))
-    (OUT/'SHA256SUMS-1.1.txt').write_bytes(sums.encode('ascii'))
+    (OUT/f'SHA256SUMS-{version}.txt').write_bytes(sums.encode('ascii'))
     print('Built',OUT/name)
 
 

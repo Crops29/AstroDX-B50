@@ -41,4 +41,48 @@ body:has(#welcome:not([hidden])) #fishTop{display:none}
 .fishActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #fishView{margin-right:auto;padding:0 3px}
 #fishMore{margin:5px auto}
+#editOpen{min-height:56px;color:var(--plum);font-size:1.07rem;min-width:180px;font-weight:800;background:#e7defe;border:2px solid var(--plum);border-radius:9px;box-shadow:0 4px 0 var(--plum)}
+#editOpen:hover{background:#f5edff}
+body:has(#welcome:not([hidden])) #editTop{display:none}
+#editTop{color:var(--plum);background:#f7f1ff;border-color:#dfcff7}
+#fishStart{flex-wrap:wrap}
+#editDialog{width:min(1100px,96vw);max-height:95vh;padding:20px 24px;border-radius:20px;color:#392c54;font-size:14px}
+.editHead,.editBar,.editFoot,#editPager,#editReview,#editSelect{display:flex;align-items:center;gap:12px}
+.editHead h2{margin:0;white-space:nowrap;font-size:21px}
+#editFile{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#79708d}
+#editDialog .btn,#editDialog .plain{min-height:36px;border-radius:10px;font-size:14px}
+#editDialog .plain{color:#75579c}
+#editDialog .btn.primary{background:#7440c2;color:#fff}
+#editDialog .btn:hover:not(.primary){background:#f4edff}
+#editClose{background:#f5f2fa;border-radius:50%!important}
+.editLine{display:grid;grid-template-columns:minmax(160px,2.1fr) 1.4fr 1fr 1fr 1.2fr;align-items:end;gap:10px;margin:14px 0 6px}
+.editLine label{display:grid;gap:5px;min-width:0;font-weight:650;font-size:13px;color:#706286}
+.editLine input,.editLine select{min-width:0;width:100%;height:38px;background:#fff;border:1px solid #dcd4eb;border-radius:9px;padding:0 9px;font-size:14px;color:#392c54}
+.editLine :focus-visible{outline:2px solid #b897ee;outline-offset:1px}
+#editFields{grid-template-columns:1fr 1.15fr 1fr 1.5fr auto;padding:12px;border-radius:12px;background:#f5f1ff}
+#editPreview{height:38px;color:#6539a2;border-color:#cab4f1}
+.editBar{font-size:13px;min-height:41px}
+#editPager,#editDirty{margin-left:auto}
+#editSelect{gap:6px;cursor:pointer}
+#editDialog input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#7340bd;margin:0;cursor:pointer}
+#editScroll{border:1px solid #e7e1ef;overflow:auto;border-radius:12px;max-height:clamp(150px,calc(94vh - 393px),540px);scrollbar-gutter:stable}
+#editScroll table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#editScroll th,#editScroll td{text-align:left;padding:9px 10px;border-bottom:1px solid #eeeaf4;overflow-wrap:anywhere}
+#editScroll th{position:sticky;top:0;z-index:1;background:#f6f3fa;color:#6e6086}
+#editScroll th:first-child{width:31%}
+#editScroll th:nth-child(2){width:17%}
+#editScroll th:nth-child(5){width:14%}
+#editScroll td:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+#editScroll td input{margin-right:8px!important}
+#editScroll tr:has(input){cursor:pointer}
+#editScroll tr:has(input):hover{background:#faf7ff}
+#editScroll tr.selected{background:#f1ebff}
+#editScroll .delta{color:#116d5a;font-weight:700}
+#editScroll .emptyEdit{text-align:center;padding:28px;color:#7d7291}
+#editInfo{margin:10px 0 0;color:#726085;line-height:1.6;overflow-wrap:anywhere;font-size:13px}
+#editDialog .bad{color:#b53351}
+#editReview{margin-top:14px;justify-content:flex-end}
+.editFoot{margin-top:12px;padding-top:12px;border-top:1px solid #ede6f7}
+#editDirty{margin:0 auto 0 0;color:#684198;font-weight:650}
+@media(max-width:850px){#editDialog{padding:14px}.editLine{gap:6px}.editLine input,.editLine select{padding:0 5px}#editScroll td,#editScroll th{padding:8px 6px}#editFields{padding:9px}#fishStart{gap:10px}#editOpen{min-width:146px}header .btn{padding:0 9px}}
 @media(max-height:700px){#fishDialog{padding:14px 22px}.fishChoices section{padding:12px 16px}#fishDialog .fishIntro{margin:4px 0 9px}#fishDialog #fishInfo{margin-top:9px}#fishCounts{margin-top:6px}}

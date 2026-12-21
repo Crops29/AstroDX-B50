@@ -4,6 +4,8 @@
   const maxCache=32*1024*1024, maxScores=12*1024*1024;
   const names=['BASIC','ADVANCED','EXPERT','MASTER','Re:MASTER'];
   const badges=new Map([['',0],['none',0],['fc',3],['fcp',4],['fc+',4],['ap',5],['app',6],['ap+',6]]);
+  const labels=['无','未通关','通关','FC','FC+','AP','AP+'];
+  const clearFor=(score,badge=0)=>score>=80?Math.max(2,badge):score>0?1:0;
   // The official song with ID 11422 has exactly one ideographic space as its name.
   const norm=s=>s==='\u3000'?s:String(s??'').normalize('NFKC').trim().replace(/^\[(SD|DX)\]\s*/i,'').toLowerCase().replace(/\s+/g,'');
   const display=s=>s==='\u3000'?'空白曲名（11422）':String(s??'未知曲目').slice(0,100);
@@ -142,7 +144,7 @@
       for(const diff of level.difficulties) {
         const i=Number(diff?.id)-base, stats=diff?.stats;
         if(!Number.isInteger(i)||i<0||i>4||!stats||typeof stats!=='object'||diff.community||diff.utage||diff.isCustom||diff.isUtage)continue;
-        const entry={id,type,title,i,stats};
+        const entry={id,type,title,i,stats,name:display(level.title)};
         if(id)add(byId,id+'/'+i,entry);
         add(byTitle,[title,type,i].join('\0'),entry);
       }
@@ -150,12 +152,45 @@
     if(!byId.size&&!byTitle.size)fail('找不到可匹配的舞萌谱面。请先在 AstroDX 中安装曲包并完成索引。');
     return {byId,byTitle};
   }
+  function validStats(st) {
+    return [st.achievementRate,st.dxScore,st.clearType,st.totalNotesCount,st.completePlays,st.clearedPlays]
+      .every(v=>Number.isFinite(v)&&v>=0)&&st.achievementRate<=101&&Number.isInteger(st.clearType)&&st.clearType<=6;
+  }
+  function finish({source,kind,data},changes,rows,summary) {
+    if(!changes.size)return {summary,rows,bytes:null};
+    const result=rewrite(source,data,changes);
+    const bytes=pack(result,kind);
+    const check=unpack(bytes);
+    if(check.source!==result||check.kind!==kind)fail('打包校验失败，未生成文件。');
+    return {summary,rows,bytes};
+  }
+  // Offline, preview-only until the user saves a separate copy. No score file needed.
+  function repair(cache) {
+    const input=unpack(cache);
+    const {byId,byTitle}=index(input.data);
+    const changes=new Map(),rows=[];
+    // A numbered chart must have an unambiguous ID. Use titles only for unnumbered charts.
+    for(const entry of [...byId.values(), ...Array.from(byTitle.values()).filter(e=>e&&!e.id)]) {
+      if(!entry)continue;
+      const {stats:st,name,type,i}=entry;
+      if(!validStats(st)||st.achievementRate<=0)continue;
+      // v1.1 used 0, v1.1.1 used 1 for plain imports. Keep actual native failures.
+      if(st.clearType!==0 && !(st.clearType===1 && !st.completePlays && !st.clearedPlays))continue;
+      const clearType=clearFor(st.achievementRate);
+      if(clearType<=st.clearType)continue;
+      changes.set(st,{clearType});
+      rows.push({name,level:type+' '+names[i],status:'changed',
+        reason:st.achievementRate.toFixed(4)+'% · '+labels[st.clearType]+' → '+labels[clearType]});
+    }
+    return finish(input,changes,rows,{changed:changes.size,kind:input.kind});
+  }
   function merge(cache,scoreFile,library={}) {
-    const {source,kind,data}=unpack(cache);
+    const input=unpack(cache);
+    const {kind,data}=input;
     const {byId,byTitle}=index(data);
     const {records,csv}=parseScores(scoreFile);
     const winners=new Map(),changes=new Map(),rows=[];
-    let missing=0, invalid=0, repeats=0, kept=0, added=0, improved=0, tied=0;
+    let missing=0, invalid=0, repeats=0, kept=0, added=0, improved=0, tied=0, statusOnly=0;
     function report(row,reason) {
       rows.push({name:display(row?.title),level:String(row?.level_label??row?.level_index??'').slice(0,20),status:'skip',reason});
     }
@@ -182,8 +217,7 @@
         missing++;report(row,'曲目、类型或难度未唯一匹配');continue;
       }
       const st=entry.stats;
-      if(![st.achievementRate,st.dxScore,st.clearType,st.totalNotesCount,st.completePlays,st.clearedPlays].every(v=>Number.isFinite(v)&&v>=0)||
-        st.achievementRate>101||st.clearType>6||!Number.isInteger(st.clearType)){
+      if(!validStats(st)){
         invalid++;report(row,'本地成绩格式不兼容');continue;
       }
       const info=library[entry.id??id];
@@ -193,48 +227,130 @@
         missing++;report(row,'物量或 DX 分数与谱面不符');continue;
       }
       const prev=winners.get(st);
-      if(prev) {
-        repeats++;
-        if(score<prev.score)continue;
-      }
-      const same=prev?.score===score;
-      winners.set(st,{name:display(row.title),level:type+' '+names[i],notes,score,
-        dx:same?Math.max(dxScore,prev.dx):dxScore,badge:same?Math.max(badge,prev.badge):badge});
+      if(prev)repeats++;
+      // Best combo and highest achievement may come from different plays.
+      const status=Math.max(prev?.badge??0,clearFor(score,badge));
+      const bestDx=!prev||score>prev.score?dxScore:score===prev.score?Math.max(prev.dx,dxScore):prev.dx;
+      winners.set(st,{name:display(row.title),level:type+' '+names[i],notes,
+        score:Math.max(score,prev?.score??0),dx:bestDx,badge:status});
     }
     for(const [st,best] of winners) {
       const local=st.achievementRate;
-      if(local>best.score){
-        kept++;
-        rows.push({...best,status:'kept',reason:'保留本地 '+local.toFixed(4)+'% · 水鱼 '+best.score.toFixed(4)+'%'});
-        continue;
-      }
       const patch={};
       const raise=(key,v)=>{if(v>st[key])patch[key]=v};
       raise('achievementRate',best.score);
-      raise('dxScore',best.dx);
-      // Imported summaries do not contain individual judgment counts, play history or FS.
-      // Never synthesize them. Only badges provided by the source are transferable.
-      if(best.badge)raise('clearType',best.badge);
+      if(local<=best.score)raise('dxScore',best.dx);
+      const legacy=st.clearType===0||(st.clearType===1&&!st.completePlays&&!st.clearedPlays);
+      raise('clearType',Math.max(best.badge,legacy?clearFor(local):0));
       if(!Object.keys(patch).length){kept++;rows.push({...best,status:'kept',reason:'已保留本地最佳'});continue}
-      if(best.notes && !st.totalNotesCount)patch.totalNotesCount=best.notes;
+      if(local<=best.score && best.notes && !st.totalNotesCount)patch.totalNotesCount=best.notes;
       changes.set(st,patch);
+      const onlyStatus=Object.keys(patch).length===1&&patch.clearType!==undefined;
       if(!local)added++;
       else if(best.score>local)improved++;
+      else if(onlyStatus)statusOnly++;
       else tied++;
-      const action=!local?'水鱼补入':best.score>local?'水鱼更高':'同分补充';
+      const action=!local?'水鱼补入':best.score>local?'水鱼更高':onlyStatus?'只升通关状态':'同分补充';
       rows.push({...best,status:'changed',reason: action+' · '+Object.entries(patch).map(([k,v])=>{
         const label=({achievementRate:'达成率',dxScore:'DX',clearType:'标记',totalNotesCount:'物量'})[k];
-        const show=n=>k==='clearType'?(['无','已玩','通过','FC','FC+','AP','AP+'][n]):k==='achievementRate'?n.toFixed(4)+'%':String(n);
+        const show=n=>k==='clearType'?labels[n]:k==='achievementRate'?n.toFixed(4)+'%':String(n);
         return label+' '+show(st[k])+' → '+show(v);
       }).join(' · ')});
     }
-    const summary={count:records.length,changed:changes.size,added,improved,tied,kept,missing,invalid,repeats,csv,kind};
-    if(!changes.size)return {summary,rows,bytes:null};
-    const result=rewrite(source,data,changes);
-    const bytes=pack(result,kind);
-    const check=unpack(bytes);
-    if(check.source!==result||check.kind!==kind)fail('打包校验失败，未生成文件。');
-    return {summary,rows,bytes};
+    const summary={count:records.length,changed:changes.size,added,improved,tied,statusOnly,kept,missing,invalid,repeats,csv,kind};
+    return finish(input,changes,rows,summary);
   }
-  global.AstroMerge={merge};
+  // Keep the source snapshot intact. Selections point to specific difficulty objects,
+  // even when two chart folders have the same name or song ID.
+  function openEditor(cache,library={}) {
+    const input=unpack(cache),data=input.data;
+    if(data?.version!==4||!data.level_metadata||Array.isArray(data.level_metadata)||typeof data.level_metadata!=='object')
+      fail('请选择 AstroDX v4 的 cache。');
+    const charts=[],pending=new Map(),history=[];
+    for(const [folder,level] of Object.entries(data.level_metadata)){
+      if(!Array.isArray(level?.difficulties))continue;
+      const code=folder.split(/[\\/]/).pop().match(/^(\d{1,6})\s/)?.[1]||'';
+      const info=library[Number(code)];
+      const start=level.difficulties.some(d=>Number(d?.id)===1)?1:2;
+      for(const diff of level.difficulties){
+        const st=diff?.stats,i=Number(diff?.id)-start;
+        if(!st||!validStats(st)||!Number.isSafeInteger(i)||i<0)continue;
+        const known=i<5&&info&&norm(info[0])===norm(level.title)&&!level.isCustom&&!diff.isCustom?info[1]?.[i]:0;
+        const notes=st.totalNotesCount||known||0;
+        const max=Number.isSafeInteger(notes)&&notes>0?3*notes:0;
+        const value=String(diff.constant??diff.value??'').trim();
+        const constant=/^\d{1,2}(?:\.\d+)?$/.test(value)?Number(value):null;
+        const name=display(level.title||folder);
+        charts.push({key:charts.length,name,folder,code,level:names[i]||(i===5?'宴':'其他'),value,constant,max,
+          search:norm(folder+' '+name+' '+Number(code)),original:st});
+      }
+    }
+    if(!charts.length)fail('存档里没有可编辑的谱面。');
+    function current(row){return pending.get(row.key)??row.original}
+    function filter({query='',level='',min='',max='',played=''}={}) {
+      const lo=min===''?0:num(min),hi=max===''?Infinity:num(max),q=norm(query);
+      if(!(lo>=0&&hi>=lo))fail('请检查定数范围，下限不能超过上限。');
+      return charts.filter(row=>(!q||row.search.includes(q))&&(!level||row.level===level)&&
+        ((min===''&&max==='')||(row.constant!==null&&row.constant>=lo&&row.constant<=hi))&&
+        (!played||(played==='changed'?pending.has(row.key):(current(row).achievementRate>0)===(played==='yes'))));
+    }
+    let last=null;
+    function preview(keys,{achievement='',dx='',mode='points',status=''}={}){
+      last=null;
+      const ac=String(achievement).trim(),ds=String(dx).trim(),pct=mode==='percent';
+      if(!ac&&!ds&&!status)fail('请至少填写一项要修改的内容。');
+      if(ac&&(!/^\d+(?:\.\d{1,4})?$/.test(ac)||!(+ac>0&&+ac<=101)))fail('达成率须大于 0 且不超过 101，最多 4 位小数。');
+      if(ds&&(pct?(!/^\d+(?:\.\d{1,4})?$/.test(ds)||+ds>100):(!/^\d+$/.test(ds)||!Number.isSafeInteger(+ds))))
+        fail(pct?'DX 比例须在 0–100 之间。':'DX 分须为非负整数。');
+      if(status&&!/^[2-6]$/.test(String(status)))fail('无效的通关状态。');
+      if(!['points','percent'].includes(mode))fail('无效的 DX 模式。');
+      const entries=[],skipped=[];
+      for(const key of new Set(keys)){
+        const row=charts[key];
+        if(!row||key!==row.key)fail('谱面选择无效，请重新选择。');
+        const before=current(row),score=ac?+ac:before.achievementRate;
+        const skip=reason=>skipped.push({row,reason});
+        if(!score){skip('未游玩，需同时填写达成率');continue}
+        if(status&&score<80){skip('低于 80% 不能设为通关');continue}
+        const after={...before,achievementRate:score};
+        if(ds){
+          if(!row.max&&(+ds||pct)){skip('物量未知，无法验证 DX 上限');continue}
+          const points=pct?Math.floor(row.max*Math.round(+ds*10000)/1000000):+ds;
+          if(points>row.max){skip('DX 分超过上限 '+row.max);continue}
+          after.dxScore=points;
+          if(!after.totalNotesCount&&row.max)after.totalNotesCount=row.max/3;
+        }
+        if(ac||status)after.clearType=score<80?1:Math.max(before.clearType,clearFor(score,+status));
+        if(!after.clearType)after.clearType=clearFor(score);
+        if(Object.keys(after).some(k=>after[k]!==before[k]))entries.push({row,before,after});
+      }
+      last={entries,skipped};
+      return last;
+    }
+    function stage(row,stats){
+      if(Object.keys(stats).every(k=>stats[k]===row.original[k]))pending.delete(row.key);
+      else pending.set(row.key,stats);
+    }
+    function apply(plan){
+      if(!plan||plan!==last||!plan.entries.length)fail('预览已过期，请重新预览。');
+      for(const {row,after} of plan.entries)stage(row,after);
+      history.push(plan.entries.map(({row,before})=>({row,before})));
+      last=null;
+    }
+    function undo(){
+      last=null;
+      for(const {row,before} of history.pop()||[])stage(row,before);
+    }
+    function toBytes(){
+      const changes=new Map();
+      for(const [key,after] of pending){
+        const st=charts[key].original,patch={};
+        for(const k of ['achievementRate','dxScore','clearType','totalNotesCount'])if(st[k]!==after[k])patch[k]=after[k];
+        changes.set(st,patch);
+      }
+      return finish(input,changes,[],{}).bytes;
+    }
+    return {filter,current,preview,apply,undo,toBytes,get count(){return pending.size},get canUndo(){return history.length>0}};
+  }
+  global.AstroMerge={merge,repair,openEditor,labels};
 })(globalThis);

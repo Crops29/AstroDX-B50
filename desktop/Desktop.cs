@@ -82,7 +82,7 @@ internal sealed class CacheFile {
 }
 
 internal sealed partial class ScoreWindow {
-    CacheFile current;
+    CacheFile current, editing;
     readonly FishBinding binding=new FishBinding();
     bool working;
     void SendBinding() {
@@ -107,11 +107,13 @@ internal sealed partial class ScoreWindow {
     }
     async Task HandleCommand(string command) {
         if(command=="forget") { current=null; return; }
-        if(command=="cache") {
+        if(command=="forgetEdit") { editing=null; return; }
+        if(command=="cache" || command=="edit") {
             using(var pick=new OpenFileDialog {Title="选择 AstroDX 的 cache 文件",Filter="所有文件 (*.*)|*.*",RestoreDirectory=true}) {
                 if(pick.ShowDialog(this)!=DialogResult.OK) {Send("cancel");return;}
-                current=new CacheFile(pick.FileName);
-                Send("cache:"+current.Session+":"+(current.CanReplace?"1":"0")+":"+Path.GetFileName(current.Name)+":"+Convert.ToBase64String(current.Before));
+                var selected=new CacheFile(pick.FileName);
+                if(command=="edit") editing=selected; else current=selected;
+                Send(command+":"+selected.Session+":"+(selected.CanReplace && command=="cache"?"1":"0")+":"+Path.GetFileName(selected.Name)+":"+Convert.ToBase64String(selected.Before));
             }
             return;
         }
@@ -135,11 +137,11 @@ internal sealed partial class ScoreWindow {
             return;
         }
         string[] parts=command.Split(new[]{':'},3);
-        if(parts.Length!=3 || (parts[0]!="copy" && parts[0]!="write")) return;
-        var picked=current;
+        if(parts.Length!=3 || (parts[0]!="copy" && parts[0]!="write" && parts[0]!="editcopy")) return;
+        var picked=parts[0]=="editcopy"?editing:current;
         if(picked==null || picked.Session!=parts[1]) throw new IOException("请重新选择原始 cache。");
         byte[] data=Convert.FromBase64String(parts[2]);
-        if(parts[0]=="copy") {
+        if(parts[0]!="write") {
             using(var save=new SaveFileDialog {Title="另存新 cache，建议选择空文件夹",FileName="cache",AddExtension=false,
                 Filter="所有文件 (*.*)|*.*",RestoreDirectory=true,OverwritePrompt=false}) {
                 if(save.ShowDialog(this)!=DialogResult.OK) {Send("cancel");return;}

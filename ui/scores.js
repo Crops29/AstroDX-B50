@@ -107,7 +107,7 @@
     return [item,item.stats].some(obj => obj &&
       ['clearType','clear_type','fc','ap','fullCombo','allPerfect','fcPlus','apPlus','marks','comboStatus','goodCount'].some(k=>obj[k]!=null));
   }
-  function* nativeCharts(levels) {
+  function* nativeCharts(levels, v4) {
     for (const [folder, level] of Object.entries(levels)) {
       if (!Array.isArray(level?.difficulties)) continue;
       const base = level.difficulties.some(d => Number(d?.id) === 1) ? 1 : 2;
@@ -118,7 +118,7 @@
           || /(?:^|[\\/])utage(?:[\\/]|$)/i.test(folder) || level.tags?.some?.(t => /^(?:宴|utage)$/i.test(t));
       for (const diff of level.difficulties) {
         const stats = diff?.stats;
-        const achievement = percent(stats?.achievementRate ?? stats?.achievement, true);
+        const achievement = percent(stats?.achievementRate ?? stats?.achievement, !v4);
         const value = String(diff.value ?? '').trim();
         const constant = validConstant(diff.constant) ?? validConstant(/^\d{1,2}\.\d$/.test(value) ? value : null);
         const difficulty = difficulties[Number(diff.id) - base];
@@ -189,7 +189,7 @@
   function calculate(data) {
     const levels = data?.level_metadata;
     const native = !!levels && typeof levels === 'object';
-    const source = native ? nativeCharts(levels) :
+    const source = native ? nativeCharts(levels,data.version===4) :
       Array.isArray(data) ? data : data?.rating?.charts ?? data?.charts ?? data?.records ?? data?.scores ?? data?.history;
     if (!source || (!native && !Array.isArray(source))) {
       throw Error('没有找到成绩，请选择 AstroDX 的 cache 文件或含谱面定数的成绩 JSON。');

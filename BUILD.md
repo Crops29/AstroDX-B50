@@ -30,7 +30,7 @@ python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
 | `desktop/FishBinding.cs` | 本机绑定、验证和解绑 |
 | `ui/index.html`、`ui/style.css`、`ui/app.js` | Windows 内嵌界面，模板由构建脚本展开 |
 | `ui/scores.js`、`ui/poster.js`、`ui/profile.js` | 计分、成绩图及玩家名片 |
-| `ui/merge.js`、`ui/WindowsUI.*` | cache 合并引擎和电脑端操作界面 |
+| `ui/merge.js`、`ui/Editor.js`、`ui/WindowsUI.*` | cache 编辑、合并和修复引擎及电脑端操作界面 |
 | `test/` | 合成数据测试，不需要真实成绩或令牌 |
 
 ## 测试
@@ -40,7 +40,7 @@ python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
 Node.js 22 及以上版本可运行以下测试，无需安装 npm 依赖。
 
 ```powershell
-node --test test/b50.test.cjs test/merge.test.cjs
+node --test test/b50.test.cjs test/merge.test.cjs test/editor.test.cjs
 ```
 
 可选的 Windows 凭据测试使用模拟 HTTP 响应。它会创建随机命名的临时凭据、启动子进程验证跨进程读取，最后删除临时凭据。
@@ -53,6 +53,8 @@ if ($LASTEXITCODE -eq 0) { & .\out\TestBinding.exe }
 ```
 
 ## 授权和资源
+
+编辑器优先读取存档中的物量，再查 `data/catalog.json`。水鱼曲库未覆盖的部分曲目使用 `data/editor-notes.json`，该文件摘自下列 DXRating 快照的普通谱面编号、曲名和各难度总物量，仅供编辑器校验 DX 分。未知物量时跳过需要计算上限的修改。
 
 本项目的原创代码以 MIT 许可证提供。以下第三方内容保留原有许可和权利声明，发布衍生版本时请单独核对所用资源。
 
