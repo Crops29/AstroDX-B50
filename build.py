@@ -124,9 +124,10 @@ def render():
         'style.css':read('ui/style.css'),
         'WindowsUI.css':read('ui/WindowsUI.css'),
         'notices':html.escape(read('LICENSE') + '\n' + read('THIRD_PARTY.txt')),
+        'alias-index':'globalThis.songSearch=SongSearch.create(' + read('data/aliases.json').replace('<',r'\u003c') + ');',
         'merge-ui':read('ui/merge.js') + '\n{\nconst songLibrary=' + read('data/catalog.json') +
                    ';\nconst editorLibrary={...' + read('data/editor-notes.json') + ',...songLibrary};\n' +
-                   read('ui/Editor.js') + '\n' + read('ui/WindowsUI.js') + '\n}'
+                   read('ui/Editor.js') + '\n' + read('ui/SongQuery.js') + '\n' + read('ui/WindowsUI.js') + '\n}'
     }
 
     def expand(match):
@@ -144,7 +145,7 @@ def render():
 def compile_app():
     OUT.mkdir(exist_ok=True)
     compiler = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-    version = '1.2'
+    version = '1.3'
     name = f'AstroDX-B50-{version}.exe'
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         page = Path(tmp)/'desktop.gz'

@@ -31,6 +31,7 @@ python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
 | `ui/index.html`、`ui/style.css`、`ui/app.js` | Windows 内嵌界面，模板由构建脚本展开 |
 | `ui/scores.js`、`ui/poster.js`、`ui/profile.js` | 计分、成绩图及玩家名片 |
 | `ui/merge.js`、`ui/Editor.js`、`ui/WindowsUI.*` | cache 编辑、合并和修复引擎及电脑端操作界面 |
+| `ui/search.js`、`ui/SongQuery.js`、`data/aliases.json` | 离线搜索、单曲详情与别名索引 |
 | `test/` | 合成数据测试，不需要真实成绩或令牌 |
 
 ## 测试
@@ -40,7 +41,7 @@ python build.py --resources-from "D:\Downloads\AstroDX-B50-1.1.exe"
 Node.js 22 及以上版本可运行以下测试，无需安装 npm 依赖。
 
 ```powershell
-node --test test/b50.test.cjs test/merge.test.cjs test/editor.test.cjs
+node --test test/b50.test.cjs test/merge.test.cjs test/editor.test.cjs test/search.test.cjs
 ```
 
 可选的 Windows 凭据测试使用模拟 HTTP 响应。它会创建随机命名的临时凭据、启动子进程验证跨进程读取，最后删除临时凭据。
@@ -53,6 +54,8 @@ if ($LASTEXITCODE -eq 0) { & .\out\TestBinding.exe }
 ```
 
 ## 授权和资源
+
+构建默认使用仓库内的离线别名表。更新时保存落雪的[所有曲目](https://maimai.lxns.net/api/v0/maimai/song/list?all=true)与[曲目别名](https://maimai.lxns.net/api/v0/maimai/alias/list)，以及下方 DXRating 快照中的 `dxdata.json`。运行 `python tools/aliases.py lxns-all.json lxns-alias.json dxdata.json`。脚本按基础编号和标题合并，并保留同名曲目的消歧信息。
 
 编辑器优先读取存档中的物量，再查 `data/catalog.json`。水鱼曲库未覆盖的部分曲目使用 `data/editor-notes.json`，该文件摘自下列 DXRating 快照的普通谱面编号、曲名和各难度总物量，仅供编辑器校验 DX 分。未知物量时跳过需要计算上限的修改。
 

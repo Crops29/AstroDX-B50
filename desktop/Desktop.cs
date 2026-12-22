@@ -42,7 +42,7 @@ internal sealed class CacheFile {
         }
         if(!Read(path).SequenceEqual(data)) throw new IOException("新文件校验失败，请检查磁盘空间。");
     }
-    internal void CopyTo(string path,byte[] data) {
+    internal static void CopyTo(string path,byte[] data) {
         if(File.Exists(path)) throw new IOException("该文件已存在。请选择一个空文件夹或使用其他文件名。");
         WriteNew(path,data);
     }
@@ -82,7 +82,7 @@ internal sealed class CacheFile {
 }
 
 internal sealed partial class ScoreWindow {
-    CacheFile current, editing;
+    CacheFile current;
     readonly FishBinding binding=new FishBinding();
     bool working;
     void SendBinding() {
@@ -107,13 +107,11 @@ internal sealed partial class ScoreWindow {
     }
     async Task HandleCommand(string command) {
         if(command=="forget") { current=null; return; }
-        if(command=="forgetEdit") { editing=null; return; }
-        if(command=="cache" || command=="edit") {
+        if(command=="cache") {
             using(var pick=new OpenFileDialog {Title="选择 AstroDX 的 cache 文件",Filter="所有文件 (*.*)|*.*",RestoreDirectory=true}) {
                 if(pick.ShowDialog(this)!=DialogResult.OK) {Send("cancel");return;}
-                var selected=new CacheFile(pick.FileName);
-                if(command=="edit") editing=selected; else current=selected;
-                Send(command+":"+selected.Session+":"+(selected.CanReplace && command=="cache"?"1":"0")+":"+Path.GetFileName(selected.Name)+":"+Convert.ToBase64String(selected.Before));
+                current=new CacheFile(pick.FileName);
+                Send("cache:"+current.Session+":"+(current.CanReplace?"1":"0")+":"+Path.GetFileName(current.Name)+":"+Convert.ToBase64String(current.Before));
             }
             return;
         }
@@ -138,14 +136,16 @@ internal sealed partial class ScoreWindow {
         }
         string[] parts=command.Split(new[]{':'},3);
         if(parts.Length!=3 || (parts[0]!="copy" && parts[0]!="write" && parts[0]!="editcopy")) return;
-        var picked=parts[0]=="editcopy"?editing:current;
-        if(picked==null || picked.Session!=parts[1]) throw new IOException("请重新选择原始 cache。");
+        // Single-song edits only create new files through the native Save As dialog.
+        // The merge session is still required to copy or replace a merge source.
+        var picked=current;
+        if(parts[0]!="editcopy" && (picked==null || picked.Session!=parts[1])) throw new IOException("请重新选择原始 cache。");
         byte[] data=Convert.FromBase64String(parts[2]);
         if(parts[0]!="write") {
             using(var save=new SaveFileDialog {Title="另存新 cache，建议选择空文件夹",FileName="cache",AddExtension=false,
                 Filter="所有文件 (*.*)|*.*",RestoreDirectory=true,OverwritePrompt=false}) {
                 if(save.ShowDialog(this)!=DialogResult.OK) {Send("cancel");return;}
-                picked.CopyTo(save.FileName,data);
+                CacheFile.CopyTo(save.FileName,data);
                 Send("saved:已另存并校验副本  "+save.FileName);
             }
         } else {

@@ -116,7 +116,8 @@
     for(let i=0;i<bytes.length;i+=8192)chunks.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
     return btoa(chunks.join(''));
   }
-  mountEditor({host,$,pack,unpack,songLibrary:editorLibrary});
+  const openEditor=mountEditor({host,$,pack,songLibrary:editorLibrary});
+  mountSongQuery({$,openEditor,songLibrary:editorLibrary});
   function request(action){
     if(busy)return;
     pending=action;

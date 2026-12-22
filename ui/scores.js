@@ -383,14 +383,16 @@
   }
   async function readFile(file) {
     if (file.size > limit) throw Error('文件超过 32 MB，请选择成绩缓存或成绩 JSON。');
-    const raw = parseBytes(new Uint8Array(await file.arrayBuffer()),root.fflate);
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const raw = parseBytes(bytes,root.fflate);
     const result = calculate(raw);
     if (!result.charts.length) {
       if (result.missing) throw Error('找到 '+result.missing+' 条缺少有效定数的成绩。请使用带有小数定数的曲包缓存或成绩 JSON。');
       if (result.excluded) throw Error('文件中没有可计分的谱面，已排除宴谱和标记为自制的谱面。');
       throw Error('没有找到可计分的成绩，请确认已游玩并选择正确的 cache 文件。');
     }
+    Object.defineProperty(result,'localSource',{value:{bytes,name:file.name}});
     return result;
   }
-  root.Best50 = {points,labels,difficulties,comboModes,calculate,pandoraSample,selectRange,normalizeRange,rangeMeta,rangePresets,RANGE_GRADES,validConstant,songVersion,versionName,splitOldLatest,parseBytes,readFile};
+  root.Best50 = {points,labels,difficulties,comboModes,calculate,pandoraSample,selectRange,normalizeRange,rangeMeta,rangePresets,RANGE_GRADES,validConstant,songVersion,versionName,splitOldLatest,parseBytes,readFile,gradeOf:a=>grade(a)?.[2]};
 })(globalThis);

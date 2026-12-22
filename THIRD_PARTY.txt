@@ -251,7 +251,13 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---------------------------------------------------------
 
-DXRating · 曲库与补充物量数据
+歌曲别名快照 · 2026-12-22
+落雪咖啡屋 maimai DX 查分器公开曲目和别名数据
+https://maimai.lxns.net/api/v0/maimai/song/list?all=true
+https://maimai.lxns.net/api/v0/maimai/alias/list
+别名由社区贡献。数据版权归相应权利人所有，不包含在本项目原创代码的 MIT 许可中。
+
+DXRating · 曲库、别名和补充物量数据
 https://github.com/gekichumai/dxrating/tree/3f28768845adf6f886d8b25fd6c56f8cdad95ed3/packages/dxdata
 MIT License
 

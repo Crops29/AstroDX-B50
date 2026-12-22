@@ -7,14 +7,14 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly: AssemblyTitle("AstroDX B50 查分器 1.2")]
+[assembly: AssemblyTitle("AstroDX B50 查分器 1.3")]
 [assembly: AssemblyProduct("AstroDX B50")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3")]
 
 internal static class Program {
-    internal const string Title = "AstroDX B50 查分器 1.2";
+    internal const string Title = "AstroDX B50 查分器 1.3";
     internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstroDX-B50");
     static Assembly core, forms;
     internal static byte[] Bytes(string name) {
@@ -115,7 +115,7 @@ internal sealed partial class ScoreWindow : Form {
                     a.Response = env.CreateWebResourceResponse(Program.Page(), 200, "OK", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
                 else a.Response = env.CreateWebResourceResponse(null, 404, "Not Found", "");
             };
-            web.NavigationStarting += (s, a) => { if (a.Uri != Home) a.Cancel = true; else current=editing=null; };
+            web.NavigationStarting += (s, a) => { if (a.Uri != Home) a.Cancel = true; else current=null; };
             web.NewWindowRequested += (s, a) => {
                 a.Handled = true;
                 Uri uri;

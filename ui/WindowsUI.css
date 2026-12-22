@@ -41,10 +41,69 @@ body:has(#welcome:not([hidden])) #fishTop{display:none}
 .fishActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #fishView{margin-right:auto;padding:0 3px}
 #fishMore{margin:5px auto}
-#editOpen{min-height:56px;color:var(--plum);font-size:1.07rem;min-width:180px;font-weight:800;background:#e7defe;border:2px solid var(--plum);border-radius:9px;box-shadow:0 4px 0 var(--plum)}
-#editOpen:hover{background:#f5edff}
-body:has(#welcome:not([hidden])) #editTop{display:none}
-#editTop{color:var(--plum);background:#f7f1ff;border-color:#dfcff7}
+#songOpen{min-height:56px;color:var(--plum);font-size:1.07rem;min-width:180px;font-weight:800;background:#e7defe;border:2px solid var(--plum);border-radius:9px;box-shadow:0 4px 0 var(--plum)}
+#songOpen:hover{background:#f5edff}
+body:has(#welcome:not([hidden])) #songTop{display:none}
+#songTop{color:var(--plum);background:#f7f1ff;border-color:#dfcff7}
+#songDialog{width:min(1050px,96vw);max-height:94vh;color:#392c54;overflow:auto;font-size:14px;border-radius:20px;padding:22px}
+#songFile{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#796b8e}
+#songDialog .btn,#songDialog .plain{font-size:14px;min-height:38px;border-radius:10px}
+#songClose{background:#f5f2fa;width:38px}
+#songNotice,#songReadonly{font-size:14px;line-height:1.6;color:#755a92;margin:13px 0 0}
+#songNotice.bad{color:#af2947}
+#songBody{display:grid;grid-template-columns:minmax(200px,30%) minmax(0,1fr);gap:20px;margin-top:18px}
+#songBrowser,#songPane{min-width:0}
+.songSearch{display:flex;gap:8px;align-items:center;padding:0 11px;border:1px solid #d8c8ef;border-radius:11px;height:42px;color:#6c4ca0}
+.songSearch:focus-within{outline:2px solid #c5abfa}
+.songSearch input{outline:0;min-width:0;width:100%;border:0;color:#362256;background:transparent;font-size:14px}
+#songTotal{margin:10px 1px;color:#76698c;font-size:13px}
+#songList{height:clamp(286px,54vh,520px);overflow:auto;scrollbar-gutter:stable;padding-right:5px}
+.songHit{text-align:left;display:block;padding:11px 12px;width:100%;border-radius:10px;margin-bottom:4px;border:1px solid transparent}
+.songHit b,.songHit span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.songHit span{margin-top:4px;color:#786891;font-size:12px}
+.songHit:hover{background:#faf6ff}
+.songHit[aria-pressed=true]{background:#f2ebff;color:#6226bc;border-color:#dfc7ff}
+.songHit[aria-pressed=true] span{color:#704a9c}
+#songMore{width:100%}
+#songPane{border:1px solid #e6dcf2;border-radius:16px;padding:18px;display:flex;flex-direction:column}
+#songEmpty{display:grid;justify-items:center;text-align:center;gap:9px;color:#82749a;margin:auto}
+#songEmpty svg{width:45px;height:45px;color:#a786eb}
+#songEmpty b{font-size:17px;color:#614482}
+#songIdentity{display:flex;gap:16px;align-items:center;margin:0 0 18px}
+.songArt{width:102px;aspect-ratio:1;flex-shrink:0;border-radius:13px;background:linear-gradient(130deg,#efe4ff,#d9ecff);display:grid;place-items:center;color:#764bbb;overflow:hidden}
+.songArt img{width:100%;height:100%;object-fit:cover}
+.songArt svg{width:44%;height:44%}
+.songMeta{min-width:0;overflow-wrap:anywhere}
+.songMeta h3{font-size:21px;margin:5px 0;line-height:1.3}
+.songSub{display:flex;align-items:center;gap:9px;font-size:13px;color:#72628b}
+.songType{display:inline-block;background:#7451bb;color:#fff;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:800}
+.songArtist,.songMatched{color:#796a8d;font-size:13px}
+.songMatched{margin-top:4px;color:#663da2}
+.songTable{overflow-x:auto;border:1px solid #eee7f6;border-radius:12px}
+.songTable table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.songTable th,.songTable td{padding:12px 9px}
+.songTable tr+tr{border-top:1px solid #efeaf5}
+.songTable th{background:#f6f3fa;color:#68577d;font-size:13px}
+.songLevel{display:inline-block;font-size:11px;padding:4px 6px;background:#67588d;color:#fff;border-radius:6px;font-weight:800;text-align:center;min-width:79px}
+.songLevel[data-level=BASIC]{background:#208154}
+.songLevel[data-level=ADVANCED]{background:#a75c04}
+.songLevel[data-level=EXPERT]{background:#d83558}
+.songLevel[data-level=MASTER]{background:#953cca}
+.songLevel[data-level="Re:MASTER"]{background:#1979b0}
+.songConstant{margin-left:7px}
+.songGrade{margin-left:5px;color:#b46108;font-weight:800}
+.songUnplayed{color:#87799d}
+.focusChart{background:#f0f6ff}
+.songCombo{color:#7740cb;font-weight:800}
+#songActions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#songDialog .btn.primary{background:#7541bf;color:white}
+@media(max-width:940px){
+  #songDialog{padding:15px}#songBody{gap:12px;grid-template-columns:26% minmax(0,1fr)}
+  #songPane{padding:12px}.songMeta h3{font-size:18px}.songArt{width:82px}
+  .songTable table,.songTable th{font-size:12px}.songTable td,.songTable th{padding:10px 5px}
+  .songGrade{display:block;margin:1px 0}.songLevel{min-width:68px;font-size:10px}
+  .songConstant{margin-left:4px}.songSearch{padding:0 6px;gap:4px}
+}
 #fishStart{flex-wrap:wrap}
 #editDialog{width:min(1100px,96vw);max-height:95vh;padding:20px 24px;border-radius:20px;color:#392c54;font-size:14px}
 .editHead,.editBar,.editFoot,#editPager,#editReview,#editSelect{display:flex;align-items:center;gap:12px}
@@ -84,5 +143,5 @@ body:has(#welcome:not([hidden])) #editTop{display:none}
 #editReview{margin-top:14px;justify-content:flex-end}
 .editFoot{margin-top:12px;padding-top:12px;border-top:1px solid #ede6f7}
 #editDirty{margin:0 auto 0 0;color:#684198;font-weight:650}
-@media(max-width:850px){#editDialog{padding:14px}.editLine{gap:6px}.editLine input,.editLine select{padding:0 5px}#editScroll td,#editScroll th{padding:8px 6px}#editFields{padding:9px}#fishStart{gap:10px}#editOpen{min-width:146px}header .btn{padding:0 9px}}
+@media(max-width:850px){#editDialog{padding:14px}.editLine{gap:6px}.editLine input,.editLine select{padding:0 5px}#editScroll td,#editScroll th{padding:8px 6px}#editFields{padding:9px}#fishStart{gap:10px}#songOpen{min-width:146px}header .btn{padding:0 9px}}
 @media(max-height:700px){#fishDialog{padding:14px 22px}.fishChoices section{padding:12px 16px}#fishDialog .fishIntro{margin:4px 0 9px}#fishDialog #fishInfo{margin-top:9px}#fishCounts{margin-top:6px}}

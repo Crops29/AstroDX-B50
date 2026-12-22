@@ -1,19 +1,13 @@
-// Local editor has its own native file session. The host only accepts Save As for it.
-function mountEditor({host,$,pack,unpack,songLibrary}) {
-  const launch=document.createElement('button');
-  launch.id='editOpen';launch.className='btn';launch.type='button';
-  launch.innerHTML='<svg><use href="#pencil"/></svg>编辑成绩';
-  $('fishStart').append(launch);
-  const top=launch.cloneNode(true);
-  top.id='editTop';$('export').before(top);
+// Open only from a selected song. Native Save As never overwrites the source.
+function mountEditor({host,$,pack,songLibrary}) {
   const dialog=document.createElement('dialog');
   dialog.id='editDialog';
   dialog.setAttribute('aria-labelledby','editTitle');
   dialog.innerHTML=[
-    '<div class="editHead"><h2 id="editTitle">编辑成绩</h2><span id="editFile"></span><button class="btn" id="editPick"><svg><use href="#folder"/></svg>选择 cache</button><button id="editClose" class="plain" aria-label="关闭"><svg><use href="#close"/></svg></button></div>',
+    '<div class="editHead"><h2 id="editTitle">编辑成绩</h2><span id="editFile"></span><button id="editClose" class="plain" aria-label="返回单曲查询"><svg><use href="#close"/></svg></button></div>',
     '<div id="editBody" hidden>',
     '<div id="editFilters" class="editLine">',
-    '<label>曲名或编号<input id="editSearch" type="search" placeholder="搜索全部谱面"></label>',
+    '<label>曲名、别名或编号<input id="editSearch" type="search" placeholder="搜索全部谱面"></label>',
     '<label>难度<select id="editLevel"><option value="">全部难度</option><option>BASIC</option><option>ADVANCED</option><option>EXPERT</option><option>MASTER</option><option>Re:MASTER</option><option>宴</option><option>其他</option></select></label>',
     '<label>最低定数<input id="editMin" inputmode="decimal" placeholder="不限"></label><label>最高定数<input id="editMax" inputmode="decimal" placeholder="不限"></label>',
     '<label>范围<select id="editPlayed"><option value="">全部谱面</option><option value="yes">有成绩</option><option value="no">未游玩</option><option value="changed">已修改</option></select></label></div>',
@@ -33,7 +27,8 @@ function mountEditor({host,$,pack,unpack,songLibrary}) {
   document.body.appendChild(dialog);
   const value=id=>$(id).value.trim();
   const pageSize=80,selected=new Set();
-  let editor=null,session='',busy='',filtered=[],page=0,plan=null,previewRows=[],dirty=false;
+  let editor=null,scope=null,busy=false,filtered=[],page=0,plan=null,previewRows=[],dirty=false;
+  let saved=null,onSave=null;
   function tell(msg,bad=false){
     $('editInfo').textContent=msg;$('editInfo').classList.toggle('bad',bad);
   }
@@ -56,7 +51,6 @@ function mountEditor({host,$,pack,unpack,songLibrary}) {
     $('editPreview').disabled=!selected.size;
     $('editUndo').disabled=!!plan||!editor?.canUndo;
     $('editSave').disabled=!!plan||!editor?.count;
-    $('editPick').disabled=!!plan;
     $('editDirty').textContent='已修改 '+(editor?.count||0)+' 张 · '+(dirty?'待另存':'原文件保持不变');
   }
   function render(){
@@ -112,6 +106,7 @@ function mountEditor({host,$,pack,unpack,songLibrary}) {
     try{
       filtered=editor.filter({query:value('editSearch'),level:value('editLevel'),min:value('editMin'),
         max:value('editMax'),played:value('editPlayed')});
+      if(scope)filtered=filtered.filter(row=>row.folder===scope.folder);
     }catch(e){filtered=[];tell(e.message,true)}
     render();
   }
@@ -145,46 +140,45 @@ function mountEditor({host,$,pack,unpack,songLibrary}) {
     editor.undo();dirty=editor.count>0;filter();tell('已撤销上次修改。');
   };
   function canLeave(){return !dirty||window.confirm('还有未另存的成绩，确定放弃这些修改吗？')}
-  function request(cmd){
+  function request(){
     if(busy)return;
     try{
-      const message=cmd==='edit'?cmd:'editcopy:'+session+':'+pack(editor.toBytes());
-      busy=cmd;dialog.inert=true;
-      host.postMessage(message);
-    }catch(e){busy='';dialog.inert=false;tell(e.message,true)}
+      saved=editor.toBytes();
+      busy=true;dialog.inert=true;
+      host.postMessage('editcopy::'+pack(saved));
+    }catch(e){busy=false;dialog.inert=false;tell(e.message,true)}
   }
   host.addEventListener('message',event=>{
     if(!dialog.open||!busy||typeof event.data!=='string'||event.data.startsWith('binding:'))return;
-    const msg=event.data,cmd=busy;
-    busy='';dialog.inert=false;
+    const msg=event.data;
+    busy=false;dialog.inert=false;
     if(msg==='cancel'){tell('操作已取消。');return}
     if(msg.startsWith('error:')){tell(msg.slice(6),true);return}
-    if(cmd==='editcopy'&&msg.startsWith('saved:')){dirty=false;buttons();tell(msg.slice(6));return}
-    if(cmd!=='edit'||!msg.startsWith('edit:'))return;
-    try{
-      const [,token,,name,encoded]=msg.split(':');
-      session=token;editor=AstroMerge.openEditor(unpack(encoded),songLibrary);dirty=false;
-      $('editFile').textContent=name;
-      $('editBody').hidden=$('editFoot').hidden=false;
-      resetFilters();resetFields();filter();
-    }catch(e){
-      editor=null;session='';dirty=false;$('editFile').textContent='';
-      $('editBody').hidden=$('editFoot').hidden=true;tell(e.message,true);
+    if(msg.startsWith('saved:')){
+      dirty=false;
+      onSave(saved);
+      editor=AstroMerge.openEditor(saved,songLibrary);
+      saved=null;
+      resetFields();filter();tell(msg.slice(6));
     }
   });
-  $('editPick').onclick=()=>{if(canLeave())request('edit')};
   $('editClose').onclick=()=>{if(!busy&&canLeave())dialog.close()};
-  $('editSave').onclick=()=>request('editcopy');
+  $('editSave').onclick=request;
   dialog.oncancel=e=>{if(busy||!canLeave())e.preventDefault()};
   dialog.onclose=()=>{
-    editor=plan=null;filtered=[];previewRows=[];selected.clear();session='';dirty=false;
-    $('editRows').replaceChildren();$('editFile').textContent='';$('editPick').disabled=false;
+    editor=plan=scope=saved=onSave=null;filtered=[];previewRows=[];selected.clear();dirty=false;
+    $('editRows').replaceChildren();$('editFile').textContent='';
     $('editBody').hidden=$('editFoot').hidden=true;
-    host.postMessage('forgetEdit');
   };
   document.addEventListener('drop',e=>{if(dialog.open){e.stopImmediatePropagation();e.preventDefault()}},true);
-  launch.onclick=top.onclick=()=>{
-    tell('请选择电脑上的 AstroDX cache，编辑完成后另存副本。编辑不会连接水鱼。');
-    dialog.showModal();request('edit');
+  return function open(source,song,callback){
+    editor=AstroMerge.openEditor(source.bytes,songLibrary);
+    scope=song;onSave=callback;
+    $('editTitle').textContent=scope?'编辑本曲':'批量编辑';
+    $('editFile').textContent=scope?scope.title+' · '+source.name:source.name;
+    $('editBody').hidden=$('editFoot').hidden=false;
+    $('editSearch').placeholder=scope?'仅在本曲内搜索':'搜索全部谱面';
+    resetFilters();resetFields();filter();
+    dialog.showModal();
   };
 }

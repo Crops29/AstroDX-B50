@@ -1,6 +1,6 @@
 # AstroDX B50 查分器
 
-[下载 Windows x64 程序](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/AstroDX-B50-1.2.exe) · [下载 ZIP 和使用说明](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/AstroDX-B50-1.2-Windows-x64.zip) · [v1.2 更新说明](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.2) · [SHA-256 校验值](https://github.com/Crops29/AstroDX-B50/releases/download/v1.2/SHA256SUMS-1.2.txt)
+[下载 Windows x64 程序](https://github.com/Crops29/AstroDX-B50/releases/download/v1.3/AstroDX-B50-1.3.exe) · [下载 ZIP 和使用说明](https://github.com/Crops29/AstroDX-B50/releases/download/v1.3/AstroDX-B50-1.3-Windows-x64.zip) · [v1.3 更新说明](https://github.com/Crops29/AstroDX-B50/releases/tag/v1.3) · [SHA-256 校验值](https://github.com/Crops29/AstroDX-B50/releases/download/v1.3/SHA256SUMS-1.3.txt)
 
 在 Windows 上查看 AstroDX 成绩，按定数筛选谱面，导出五列 PNG 成绩图。下载 EXE 即可运行，或解压 ZIP 后运行同一个程序。程序使用 Microsoft Edge WebView2 运行时。
 
@@ -12,12 +12,18 @@
 
 源码从 `main` 分支获取。历史标签保留各版本发布时的仓库内容。首次编译需要从原始 v1.1 EXE 提取图片、字体和 WebView2 组件，可使用已下载的文件离线构建。
 
-## v1.2 单曲和批量编辑
+## v1.3 单曲查询和别名搜索
 
-1. 完全退出游戏，备份最新的 `cache`，把副本复制到电脑。点「编辑成绩」打开它。
-2. 按曲名或编号搜索，勾选一张或多张谱面。可按难度、定数区间和有无成绩筛选。「全选筛选结果」包含所有页，更改筛选后需重新勾选。
+点「单曲查询」打开本地 `cache` 或成绩 JSON，也可以在已导入 B50 后直接查询。输入曲名、别名或编号，点击一首候选曲，或按回车选中首项。查询涵盖已安装的各难度谱面，包括没有进 B50 的成绩。普通 JSON 只读，显示能识别的成绩记录。
+
+可试试「怒锤」「皇冠」「打架2」「白潘」。同名或共用别名的歌曲会分开列出，请核对 SD、DX 和歌曲编号。内置[落雪](https://maimai.lxns.net/docs/api/maimai)与 [DXRating](https://github.com/gekichumai/dxrating) 的别名数据，离线可查，未收录的曲目仍可按原名和编号搜索。榜单搜索只筛选当前榜单。
+
+## 单曲和批量编辑
+
+1. 完全退出游戏，备份最新的 `cache`，把副本复制到电脑。用「单曲查询」选择 v4 存档，打开目标曲目的成绩。
+2. 在成绩下方点「编辑本曲」只改当前曲目版本，或点「批量编辑」跨曲修改。支持按曲名、别名、编号、难度、定数区间和有无成绩筛选。「全选筛选结果」包含所有页，更改筛选后需重新勾选。
 3. 填写达成率、DX 分或最低通关状态。留空的数值保持原值。批量填 DX 时可选「满分比例 %」，按各谱面的上限向下取整。例如只改已游玩的 MASTER 14.0–14.5 谱面，可设置对应筛选后全选，DX 比例填 95。
-4. 点「预览修改」核对变化与跳过原因，再点「确认修改」。可继续编辑并撤销。最后点「另存新 cache」保存到空文件夹。手动编辑只生成本地副本，不连接水鱼。
+4. 点「预览修改」核对变化与跳过原因，再点「确认修改」。可继续编辑并撤销。最后点「另存新 cache」保存到空文件夹。单曲查询会切换到新副本，B50 仍使用原文件。要更新榜单，请导入新副本。编辑时不连接水鱼。
 
 ### 旧版导入后显示 0 或 F
 

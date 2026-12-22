@@ -272,6 +272,8 @@
       const code=folder.split(/[\\/]/).pop().match(/^(\d{1,6})\s/)?.[1]||'';
       const info=library[Number(code)];
       const start=level.difficulties.some(d=>Number(d?.id)===1)?1:2;
+      const name=display(level.title||folder),artist=String(level.artist??'');
+      const lookup=global.songSearch?.index(name,code,folder,artist);
       for(const diff of level.difficulties){
         const st=diff?.stats,i=Number(diff?.id)-start;
         if(!st||!validStats(st)||!Number.isSafeInteger(i)||i<0)continue;
@@ -280,8 +282,7 @@
         const max=Number.isSafeInteger(notes)&&notes>0?3*notes:0;
         const value=String(diff.constant??diff.value??'').trim();
         const constant=/^\d{1,2}(?:\.\d+)?$/.test(value)?Number(value):null;
-        const name=display(level.title||folder);
-        charts.push({key:charts.length,name,folder,code,level:names[i]||(i===5?'宴':'其他'),value,constant,max,
+        charts.push({key:charts.length,name,artist,folder,code,lookup,level:names[i]||(i===5?'宴':'其他'),value,constant,max,
           search:norm(folder+' '+name+' '+Number(code)),original:st});
       }
     }
@@ -290,7 +291,7 @@
     function filter({query='',level='',min='',max='',played=''}={}) {
       const lo=min===''?0:num(min),hi=max===''?Infinity:num(max),q=norm(query);
       if(!(lo>=0&&hi>=lo))fail('请检查定数范围，下限不能超过上限。');
-      return charts.filter(row=>(!q||row.search.includes(q))&&(!level||row.level===level)&&
+      return charts.filter(row=>(!q||(row.lookup?global.songSearch.match(row.lookup,q,row.level):row.search.includes(q)))&&(!level||row.level===level)&&
         ((min===''&&max==='')||(row.constant!==null&&row.constant>=lo&&row.constant<=hi))&&
         (!played||(played==='changed'?pending.has(row.key):(current(row).achievementRate>0)===(played==='yes'))));
     }

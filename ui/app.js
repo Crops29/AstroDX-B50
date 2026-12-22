@@ -962,7 +962,8 @@
     if (key) {
       list = list.filter(function (row) {
         const fields = [row.title, row.artist, songLabel(row), row.chart_id, songId(row) == null ? '' : String(songId(row))];
-        return fields.some(function (value) { return normalizeText(value).indexOf(key) !== -1; });
+        return fields.some(function (value) { return normalizeText(value).indexOf(key) !== -1; }) ||
+          !!window.songSearch?.match(window.songSearch.index(row.title,songId(row)),key,Best50.labels[row.difficulty]);
       });
     }
     return list;
@@ -1296,6 +1297,9 @@
   }
   function commitBoard(data) {
     state.b50 = data;
+    document.dispatchEvent(new CustomEvent('board-source',{detail:data.localSource?{
+      ...data.localSource,cover:id=>state.coverStore.get(id)?.img?.src
+    }:null}));
     $('sampleTag').hidden = !data.sample;
     state.mode = 'b50';
     state.rangeCommitted = null;
@@ -1615,6 +1619,7 @@
     abortPendingWork();
     state.importSeq++;
     state.b50 = null;
+    document.dispatchEvent(new CustomEvent('board-source',{detail:null}));
     state.mode = 'b50';
     state.rangeCommitted = null;
     state.preferredRange = {min: 14.0, max: 14.5};

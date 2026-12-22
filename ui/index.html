@@ -7,7 +7,7 @@
 
 
 <meta name="referrer" content="no-referrer">
-<title>AstroDX 1.2 · B50 / 定数范围 查分器</title>
+<title>AstroDX 1.3 · B50 / 定数范围 查分器</title>
 <link rel="icon" href="{{asset:theme/orbit.svg}}">
 <style>{{style.css}}</style>
 <script>{{bundled-images}}</script></head>
@@ -131,7 +131,7 @@
       </div>
       <div class="tools">
         <button id="artControl" class="btn" type="button"><svg><use href="#disc"/></svg><span>曲绘 0/0</span></button>
-        <label class="field keyword"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="搜索曲名或编号" aria-label="搜索曲名或编号" autocapitalize="off"></label>
+        <label class="field keyword"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="曲名、别名或编号" aria-label="曲名、别名或编号" autocapitalize="off"></label>
         <label class="field"><select id="difficulty" aria-label="筛选难度"><option value="">全部难度</option><option value="remaster">Re:MASTER</option><option value="master">MASTER</option><option value="expert">EXPERT</option><option value="advanced">ADVANCED</option><option value="basic">BASIC</option></select><svg class="chevron"><use href="#down"/></svg></label>
         <label class="field sortField" id="sortField"><svg><use href="#sort"/></svg><select id="sortby" aria-label="排列顺序"><option value="rating">按 Rating</option><option value="achievement">按达成率</option><option value="constant">按定数</option><option value="dx_score">按 DX 分</option></select><svg class="chevron"><use href="#down"/></svg></label>
       </div>
@@ -172,6 +172,8 @@
 </div>
 <script>{{script:assets/fflate.js}}</script>
 <script>{{script:scores.js}}</script>
+<script>{{script:search.js}}</script>
+<script>{{alias-index}}</script>
 <script>{{script:profile.js}}</script>
 <script>{{script:catalog.js}}</script>
 <script>{{script:jackets.js}}</script>
